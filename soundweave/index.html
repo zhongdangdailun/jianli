@@ -5267,63 +5267,96 @@ void main() {
 })();
 </script>
 
-<!-- ==================== 硬件具身模式（旧手机套壳方案） ==================== -->
+<!-- ==================== 硬件具身模式 v2：抱抱模式（纯黑屏 + 触觉微动 + 闭眼倾诉） ==================== -->
 <style id="hw-mode-style">
   .hw-entry-btn {
     display: inline-flex; align-items: center; gap: 6px;
     padding: 9px 13px; border-radius: 999px;
     font-family: inherit; font-size: 11.5px; font-weight: 700;
-    color: #ffe2cc;
-    border: 1px solid rgba(255, 160, 96, 0.42);
-    background: linear-gradient(135deg, rgba(239, 77, 35, 0.24), rgba(196, 181, 253, 0.14));
+    color: #fbe6f4;
+    border: 1px solid rgba(243, 182, 212, 0.45);
+    background: linear-gradient(135deg, rgba(243, 182, 212, 0.24), rgba(165, 180, 252, 0.20));
     cursor: pointer; transition: all .2s; white-space: nowrap;
   }
-  .hw-entry-btn:hover { border-color: #ff9c66; box-shadow: 0 0 18px rgba(239, 77, 35, 0.32); }
+  .hw-entry-btn:hover { border-color: #f3b6d4; box-shadow: 0 0 18px rgba(243, 182, 212, 0.35); }
 
   #hwOverlay {
     display: none; position: fixed; inset: 0; z-index: 9999;
-    background: #020101; overflow: hidden;
-    touch-action: manipulation; user-select: none; -webkit-user-select: none;
+    background: #000000; overflow: hidden;
+    touch-action: none; user-select: none; -webkit-user-select: none;
+    -webkit-touch-callout: none;
   }
-  #hwOverlay.open { display: block; }
+  #hwOverlay.open { display: flex; flex-direction: column; align-items: center; justify-content: center; }
 
-  #hwGlowCore {
-    position: absolute; inset: -25%;
-    background: radial-gradient(circle at 50% 52%,
-      rgba(255, 152, 74, 0.96) 0%,
-      rgba(239, 92, 42, 0.56) 28%,
-      rgba(130, 38, 22, 0.18) 56%,
-      rgba(2, 1, 1, 0) 76%);
-    opacity: 0.18; transform: scale(0.84);
-    transition: opacity 2s ease-in-out, transform 2s ease-in-out;
-    will-change: opacity, transform;
+  /* 仅用于瞬时状态确认的极暗涟漪，平时完全纯黑不晃眼 */
+  #hwPulseRing {
+    width: 190px; height: 190px; border-radius: 50%;
+    border: 1px solid rgba(243, 182, 212, 0.28);
+    background: radial-gradient(circle, rgba(243, 182, 212, 0.14) 0%, rgba(165, 180, 252, 0.04) 55%, rgba(0, 0, 0, 0) 75%);
+    opacity: 0; transform: scale(0.84);
+    transition: opacity 0.9s ease, transform 0.9s ease, border-color 0.4s ease;
     pointer-events: none;
   }
-
-  #hwHint {
-    position: fixed; left: 50%; bottom: calc(28px + env(safe-area-inset-bottom));
-    transform: translateX(-50%);
-    font-size: 12px; letter-spacing: 0.06em; color: rgba(255, 224, 198, 0.78);
-    background: rgba(16, 8, 6, 0.58); border: 1px solid rgba(255, 174, 118, 0.24);
-    padding: 8px 16px; border-radius: 999px; white-space: nowrap;
-    opacity: 1; transition: opacity 0.8s ease; pointer-events: none;
+  #hwPulseRing.show { opacity: 0.45; transform: scale(1.0); }
+  #hwPulseRing.listening {
+    opacity: 0.85; transform: scale(1.16);
+    border-color: rgba(243, 182, 212, 0.65);
+    box-shadow: 0 0 42px rgba(243, 182, 212, 0.22);
+    transition: opacity 0.25s ease, transform 0.35s ease;
   }
-  #hwHint.fade { opacity: 0; }
+
+  #hwStatusText {
+    position: fixed; left: 50%; top: 50%;
+    transform: translate(-50%, -50%);
+    width: min(82vw, 320px); text-align: center;
+    font-size: 13px; line-height: 1.65; letter-spacing: 0.04em;
+    color: rgba(243, 217, 234, 0.72);
+    white-space: pre-line;
+    opacity: 0; transition: opacity 0.7s ease;
+    pointer-events: none;
+  }
+  #hwStatusText.show { opacity: 1; transition: opacity 0.2s ease; }
+
+  #hwDock {
+    position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 10px; border-radius: 999px;
+    background: rgba(16, 12, 26, 0.72);
+    border: 1px solid rgba(196, 181, 253, 0.18);
+    opacity: 1; transition: opacity 0.9s ease;
+  }
+  #hwDock.dim { opacity: 0; pointer-events: none; }
+
+  .hw-dock-btn {
+    border: 1px solid rgba(196, 181, 253, 0.22);
+    background: rgba(255, 255, 255, 0.04);
+    color: rgba(243, 217, 234, 0.82);
+    font-family: inherit; font-size: 11.5px; font-weight: 600;
+    padding: 7px 12px; border-radius: 999px;
+    cursor: pointer; white-space: nowrap;
+  }
+  .hw-dock-btn:active { background: rgba(243, 182, 212, 0.18); }
 
   #hwExitBtn {
     position: fixed; top: calc(18px + env(safe-area-inset-top)); right: 18px;
-    width: 34px; height: 34px; border-radius: 50%;
-    border: 1px solid rgba(255, 200, 160, 0.18);
-    background: rgba(16, 8, 6, 0.28); color: rgba(255, 214, 184, 0.42);
+    width: 36px; height: 36px; border-radius: 50%;
+    border: 1px solid rgba(196, 181, 253, 0.14);
+    background: rgba(12, 8, 20, 0.35); color: rgba(243, 217, 234, 0.32);
     font-size: 18px; line-height: 1; cursor: pointer;
     display: flex; align-items: center; justify-content: center;
   }
 </style>
 
-<div id="hwOverlay" aria-label="硬件具身模式全屏呼吸灯">
-  <div id="hwGlowCore"></div>
-  <div id="hwHint">轻拍外壳启动/停止 · 翻转扣下静音 · 双击屏幕退出</div>
-  <button id="hwExitBtn" type="button" aria-label="退出灯罩模式">×</button>
+<div id="hwOverlay" aria-label="抱抱模式纯黑屏交互区">
+  <div id="hwPulseRing"></div>
+  <div id="hwStatusText">按住屏幕说一句烦心事 · 双击播放/暂停</div>
+  <div id="hwDock">
+    <button class="hw-dock-btn" id="hwPlayToggle" type="button">暂停</button>
+    <button class="hw-dock-btn" id="hwVibToggle" type="button">震动：呼吸</button>
+    <button class="hw-dock-btn" id="hwDockExit" type="button">退出</button>
+  </div>
+  <button id="hwExitBtn" type="button" aria-label="退出抱抱模式">×</button>
 </div>
 
 <script id="hw-mode-script">
@@ -5331,28 +5364,74 @@ void main() {
   var hw = {
     open: false,
     wakeLock: null,
-    breathTimer: null,
-    inhale: true,
-    hintTimer: null,
-    lastTapAt: 0,
-    lastDoubleTapAt: 0,
+    vibMode: "breath", // "breath" | "heart" | "off"
+    vibTimer: null,
+    statusTimer: null,
+    dockTimer: null,
     motionBound: false,
-    tapThreshold: 14, // 轻拍灵敏度：误触调大到 18~22，拍不响调小到 10~12
-    gravityTapThreshold: 9.5
+    lastTapAt: 0,
+    lastScreenTapAt: 0,
+    tapThreshold: 11,
+    gravityTapThreshold: 6.5,
+    // 长按倾诉状态
+    pressing: false,
+    holding: false,
+    holdTimer: null,
+    holdStartedAt: 0,
+    recog: null,
+    transcript: "",
+    recogActive: false,
+    offloadStep: 0 // 语音不可用时的渐进收柔档位
   };
 
-  function getOverlay() { return document.getElementById("hwOverlay"); }
-  function getGlow() { return document.getElementById("hwGlowCore"); }
-  function getHint() { return document.getElementById("hwHint"); }
+  function el(id) { return document.getElementById(id); }
 
-  function flashHint(text, autoHideMs) {
-    var h = getHint();
-    if (!h) return;
-    h.textContent = text;
-    h.classList.remove("fade");
-    if (hw.hintTimer) clearTimeout(hw.hintTimer);
-    if (autoHideMs) {
-      hw.hintTimer = setTimeout(function() { h.classList.add("fade"); }, autoHideMs);
+  function canVibrate() {
+    return typeof navigator !== "undefined" && typeof navigator.vibrate === "function";
+  }
+
+  function buzz(pattern) {
+    if (!canVibrate()) return;
+    try { navigator.vibrate(pattern); } catch (e) {}
+  }
+
+  function showStatus(text, holdMs, pulseRing) {
+    var st = el("hwStatusText");
+    var ring = el("hwPulseRing");
+    if (st) {
+      st.textContent = text;
+      st.classList.add("show");
+    }
+    if (ring && pulseRing) {
+      ring.classList.remove("listening");
+      ring.classList.add("show");
+    }
+    if (hw.statusTimer) clearTimeout(hw.statusTimer);
+    if (holdMs) {
+      hw.statusTimer = setTimeout(function() {
+        if (st) st.classList.remove("show");
+        if (ring && !hw.holding) ring.classList.remove("show");
+      }, holdMs);
+    }
+  }
+
+  function revealDock(ms) {
+    var dock = el("hwDock");
+    if (!dock) return;
+    dock.classList.remove("dim");
+    if (hw.dockTimer) clearTimeout(hw.dockTimer);
+    hw.dockTimer = setTimeout(function() {
+      dock.classList.add("dim");
+    }, ms || 4200);
+  }
+
+  function syncDockLabels() {
+    var pBtn = el("hwPlayToggle");
+    var vBtn = el("hwVibToggle");
+    if (pBtn) pBtn.textContent = isActive() ? "淡出停止" : "开始陪伴";
+    if (vBtn) {
+      var map = { breath: "震动：呼吸", heart: "震动：心跳", off: "震动：关" };
+      vBtn.textContent = map[hw.vibMode] || "震动：呼吸";
     }
   }
 
@@ -5375,6 +5454,73 @@ void main() {
     return !!(window.engine && engine.isPlaying) || !!(window.HRAuto && HRAuto.on);
   }
 
+  function restoreAudioGain() {
+    if (!window.engine || !engine.ctx || !engine.masterGain || !engine.isPlaying) return;
+    var phase = engine._phase < 0 ? 0 : engine._phase;
+    var vol = [0.75, 0.60, 0.45][phase] * (engine._moodVolume || 1);
+    try {
+      engine.masterGain.gain.cancelScheduledValues(engine.ctx.currentTime);
+      engine.masterGain.gain.setTargetAtTime(Math.max(0.08, vol), engine.ctx.currentTime, 0.5);
+    } catch (e) {}
+  }
+
+  function duckAudioGain() {
+    if (!window.engine || !engine.ctx || !engine.masterGain || !engine.isPlaying) return;
+    try {
+      engine.masterGain.gain.cancelScheduledValues(engine.ctx.currentTime);
+      engine.masterGain.gain.setTargetAtTime(0.14, engine.ctx.currentTime, 0.18);
+    } catch (e) {}
+  }
+
+  // ===== 触觉微动循环（随心率与音乐节奏同步） =====
+  function stopTactileLoop() {
+    if (hw.vibTimer) { clearTimeout(hw.vibTimer); hw.vibTimer = null; }
+    buzz(0);
+  }
+
+  function startTactileLoop() {
+    stopTactileLoop();
+    if (!hw.open || hw.vibMode === "off" || !canVibrate()) return;
+
+    function tick() {
+      if (!hw.open || hw.vibMode === "off") return;
+      if (!isActive() || (window.HRAuto && HRAuto.sleepDone)) {
+        buzz(0);
+        hw.vibTimer = setTimeout(tick, 1800);
+        return;
+      }
+      if (hw.holding) {
+        hw.vibTimer = setTimeout(tick, 600);
+        return;
+      }
+
+      var bpm = (window.engine && isFinite(engine.currentBpm)) ? engine.currentBpm
+        : ((window.HRAuto && isFinite(HRAuto.hr)) ? HRAuto.hr : 62);
+      bpm = Math.max(44, Math.min(110, bpm));
+      var beatMs = (60 / bpm) * 1000;
+      var fading = !!(window.HRAuto && HRAuto.sleepFading);
+
+      if (hw.vibMode === "heart") {
+        // 心跳微动：极轻的“咚-哒”双脉搏
+        var lub = fading ? 10 : 15;
+        var dub = fading ? 12 : 22;
+        buzz([lub, 110, dub]);
+        var nextBeat = Math.max(780, Math.min(1450, beatMs));
+        hw.vibTimer = setTimeout(tick, nextBeat);
+      } else {
+        // 呼吸微动：每 4 拍一次柔和起伏，模拟胸腔吸气微动，随后静默呼气
+        if (fading) {
+          buzz([12, 110, 14]);
+        } else {
+          buzz([14, 95, 22, 100, 28, 115, 16]);
+        }
+        var breathMs = Math.max(3400, Math.min(6200, beatMs * 4));
+        hw.vibTimer = setTimeout(tick, breathMs);
+      }
+    }
+    tick();
+  }
+
   function startSession() {
     if (typeof unlockAudio === "function") unlockAudio();
     if (window.HRAuto && !HRAuto.on) {
@@ -5383,24 +5529,22 @@ void main() {
       engine.play("calm", (window.UI && UI.duration) ? UI.duration : 300);
       if (window.UI) UI.onPlay();
     }
-    hw.inhale = true;
-    startBreathLoop();
-    flashHint("已启动 · 随心率呼吸中", 2600);
+    syncDockLabels();
+    startTactileLoop();
+    buzz([20, 70, 28]);
+    var vibTip = canVibrate() ? " · 呼吸微动已开启" : " · 仅声学模式";
+    showStatus("已开始陪伴" + vibTip + "\n屏幕即将纯黑，放心抱在怀里", 2800, true);
   }
 
   function stopSession(smoothFade) {
-    stopBreathLoop();
-    var g = getGlow();
-    if (g) {
-      g.style.transition = "opacity 2.2s ease, transform 2.2s ease";
-      g.style.opacity = "0.04";
-      g.style.transform = "scale(0.76)";
-    }
+    stopTactileLoop();
+    buzz([42]);
     if (window.HRAuto && HRAuto.on) {
       if (smoothFade && window.engine && engine.isPlaying) {
         engine.fadeOutAndStop(4, function() {
           HRAuto.setOn(false);
           if (window.UI) UI.onStop();
+          syncDockLabels();
         });
       } else {
         HRAuto.setOn(false);
@@ -5410,48 +5554,135 @@ void main() {
         }
       }
     } else if (window.engine && engine.isPlaying) {
-      if (smoothFade) engine.fadeOutAndStop(4, function() { if (window.UI) UI.onStop(); });
-      else { engine.stop(); if (window.UI) UI.onStop(); }
-    }
-    flashHint("已静音 · 轻拍外壳重新开始", 2600);
-  }
-
-  function startBreathLoop() {
-    stopBreathLoop();
-    function pulse() {
-      var g = getGlow();
-      if (!g || !hw.open) return;
-      if (window.HRAuto && HRAuto.sleepDone) {
-        g.style.transition = "opacity 2.5s ease, transform 2.5s ease";
-        g.style.opacity = "0.02";
-        g.style.transform = "scale(0.72)";
-        hw.breathTimer = setTimeout(pulse, 2500);
-        return;
-      }
-      var bpm = (window.engine && isFinite(engine.currentBpm)) ? engine.currentBpm
-        : ((window.HRAuto && isFinite(HRAuto.hr)) ? HRAuto.hr : 62);
-      var halfMs = Math.max(1600, Math.min(3600, (60 / Math.max(40, bpm)) * 2 * 1000));
-      var fading = !!(window.HRAuto && HRAuto.sleepFading);
-      g.style.transition = "opacity " + Math.round(halfMs) + "ms ease-in-out, transform " + Math.round(halfMs) + "ms ease-in-out";
-      if (hw.inhale) {
-        g.style.opacity = fading ? "0.28" : "0.92";
-        g.style.transform = fading ? "scale(0.92)" : "scale(1.08)";
+      if (smoothFade) {
+        engine.fadeOutAndStop(4, function() {
+          if (window.UI) UI.onStop();
+          syncDockLabels();
+        });
       } else {
-        g.style.opacity = fading ? "0.08" : "0.20";
-        g.style.transform = "scale(0.84)";
+        engine.stop();
+        if (window.UI) UI.onStop();
       }
-      hw.inhale = !hw.inhale;
-      hw.breathTimer = setTimeout(pulse, halfMs);
     }
-    pulse();
+    syncDockLabels();
+    showStatus("已平滑淡出静音\n双击屏幕或轻拍背面重新开始", 2600, true);
   }
 
-  function stopBreathLoop() {
-    if (hw.breathTimer) { clearTimeout(hw.breathTimer); hw.breathTimer = null; }
+  // ===== 闭眼长按：情绪卸载（说一句烦心事 → 只收柔放慢，不追问） =====
+  function applyOffloadResult(text) {
+    var presets = window.MOOD_PRESETS || {};
+    var presetKey = "soft";
+    var clean = (text || "").trim();
+
+    if (clean && window.Dialogue && typeof Dialogue._analyze === "function") {
+      var intent = Dialogue._analyze(clean);
+      presetKey = { worry: "soft", anxious: "steady", sleep: "sleep", unknown: "soft" }[intent] || "soft";
+    } else {
+      var order = ["soft", "steady", "sleep"];
+      presetKey = order[Math.min(hw.offloadStep, order.length - 1)];
+      hw.offloadStep = (hw.offloadStep + 1) % order.length;
+    }
+
+    var preset = presets[presetKey] || presets.soft || { label: "收柔一点", bpmBase: 56, tone: 4200, volume: 0.74, meta: "56 BPM" };
+
+    if (window.Dialogue && typeof Dialogue._applyMusic === "function") {
+      Dialogue._applyMusic(preset);
+      if (clean && typeof Dialogue._addMessage === "function") {
+        Dialogue._addMessage("user", "（抱抱模式）" + clean);
+        Dialogue._addMessage("bot", "收到了，先放一放，我把声音收柔放慢陪你睡。", preset);
+      }
+    } else if (window.engine && typeof engine.setMoodPreset === "function") {
+      engine.setMoodPreset(preset);
+      if (!engine.isPlaying) {
+        engine.play("calm", (window.UI && UI.duration) ? UI.duration : 300);
+        if (window.UI) UI.onPlay();
+      }
+    }
+
+    restoreAudioGain();
+    syncDockLabels();
+    startTactileLoop();
+    buzz([24, 110, 42]);
+
+    var headline = clean ? ("「" + (clean.length > 14 ? clean.slice(0, 14) + "…" : clean) + "」") : "收到了你的情绪";
+    showStatus(headline + "\n已收柔至 " + preset.label + "（" + preset.bpmBase + " BPM），安心睡吧", 3200, true);
   }
 
+  function startHoldListen() {
+    if (!hw.open || !hw.pressing) return;
+    hw.holding = true;
+    hw.holdStartedAt = Date.now();
+    hw.transcript = "";
+    hw.recogActive = false;
+    duckAudioGain();
+    buzz([22]);
+
+    var ring = el("hwPulseRing");
+    if (ring) { ring.classList.remove("show"); ring.classList.add("listening"); }
+
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SR) {
+      try {
+        var r = new SR();
+        r.lang = "zh-CN";
+        r.interimResults = true;
+        r.maxAlternatives = 1;
+        r.onresult = function(ev) {
+          var str = "";
+          for (var i = 0; i < ev.results.length; i++) {
+            if (ev.results[i][0]) str += ev.results[i][0].transcript;
+          }
+          hw.transcript = str.trim();
+          if (hw.holding && hw.transcript) {
+            showStatus("正在听：" + (hw.transcript.length > 16 ? hw.transcript.slice(0, 16) + "…" : hw.transcript) + "\n松手收柔音乐", 0, false);
+          }
+        };
+        r.onerror = function() {
+          hw.recogActive = false;
+        };
+        r.onend = function() {
+          hw.recogActive = false;
+        };
+        hw.recog = r;
+        hw.recogActive = true;
+        r.start();
+        showStatus("正在听你说一句烦心事…\n说完松手，我不追问", 0, false);
+        return;
+      } catch (e) {
+        hw.recog = null;
+        hw.recogActive = false;
+      }
+    }
+    showStatus("心里默念一句烦心事…\n松手后把音乐收柔放慢", 0, false);
+  }
+
+  function endHoldListen() {
+    var ring = el("hwPulseRing");
+    if (ring) ring.classList.remove("listening");
+
+    var heldMs = Date.now() - hw.holdStartedAt;
+    var r = hw.recog;
+    hw.holding = false;
+    hw.recog = null;
+
+    if (r) {
+      try { r.stop(); } catch (e) {}
+    }
+
+    if (heldMs < 450 && !hw.transcript) {
+      restoreAudioGain();
+      return;
+    }
+
+    setTimeout(function() {
+      applyOffloadResult(hw.transcript);
+      hw.transcript = "";
+    }, r ? 420 : 60);
+  }
+
+  // ===== 物理轻拍感应（抱枕场景取消翻转误触，只保留轻拍启停） =====
   function onMotion(e) {
-    if (!hw.open) return;
+    if (!hw.open || hw.pressing || hw.holding) return;
     var triggered = false;
     var a = e.acceleration;
     if (a && a.x != null) {
@@ -5464,23 +5695,17 @@ void main() {
     }
     if (!triggered) return;
     var now = Date.now();
-    if (now - hw.lastTapAt > 1400) {
+    if (now - hw.lastTapAt > 1800) {
       hw.lastTapAt = now;
       if (isActive()) stopSession(true);
       else startSession();
     }
   }
 
-  function onOrientation(e) {
-    if (!hw.open || !isActive() || e.beta == null) return;
-    if (Math.abs(e.beta) > 148) {
-      stopSession(true);
-    }
-  }
-
   function enterHardwareMode() {
-    var ov = getOverlay();
+    var ov = el("hwOverlay");
     if (!ov) return;
+    if (typeof unlockAudio === "function") unlockAudio();
     hw.open = true;
     ov.classList.add("open");
     if (document.documentElement.requestFullscreen) {
@@ -5489,27 +5714,27 @@ void main() {
     requestWakeLock();
     if (!hw.motionBound) {
       window.addEventListener("devicemotion", onMotion, true);
-      window.addEventListener("deviceorientation", onOrientation, true);
       hw.motionBound = true;
     }
-    if (isActive()) {
-      startBreathLoop();
-      flashHint("已进入灯罩模式 · 轻拍停止 · 翻转静音", 3200);
+    if (!isActive()) {
+      startSession();
     } else {
-      var g = getGlow();
-      if (g) {
-        g.style.transition = "opacity 1.5s ease, transform 1.5s ease";
-        g.style.opacity = "0.18";
-        g.style.transform = "scale(0.84)";
-      }
-      flashHint("轻拍外壳启动 · 翻转扣下静音 · 双击屏幕退出", 4200);
+      syncDockLabels();
+      startTactileLoop();
+      buzz([20, 70, 28]);
+      showStatus("已进入抱抱模式 · 屏幕即将纯黑\n按住屏幕说一句烦心事 · 双击启停", 3200, true);
     }
+    revealDock(4500);
   }
 
   function exitHardwareMode() {
-    var ov = getOverlay();
+    var ov = el("hwOverlay");
     hw.open = false;
-    stopBreathLoop();
+    hw.pressing = false;
+    hw.holding = false;
+    if (hw.holdTimer) { clearTimeout(hw.holdTimer); hw.holdTimer = null; }
+    if (hw.recog) { try { hw.recog.abort(); } catch (e) {} hw.recog = null; }
+    stopTactileLoop();
     releaseWakeLock();
     if (ov) ov.classList.remove("open");
     if (document.fullscreenElement && document.exitFullscreen) {
@@ -5517,17 +5742,94 @@ void main() {
     }
   }
 
+  function bindOverlayEvents() {
+    var ov = el("hwOverlay");
+    var exitBtn = el("hwExitBtn");
+    var dockExit = el("hwDockExit");
+    var playToggle = el("hwPlayToggle");
+    var vibToggle = el("hwVibToggle");
+
+    if (exitBtn) exitBtn.addEventListener("click", function(e) { e.stopPropagation(); exitHardwareMode(); });
+    if (dockExit) dockExit.addEventListener("click", function(e) { e.stopPropagation(); exitHardwareMode(); });
+
+    if (playToggle) {
+      playToggle.addEventListener("click", function(e) {
+        e.stopPropagation();
+        if (isActive()) stopSession(true);
+        else startSession();
+        revealDock(3200);
+      });
+    }
+
+    if (vibToggle) {
+      vibToggle.addEventListener("click", function(e) {
+        e.stopPropagation();
+        var modes = ["breath", "heart", "off"];
+        hw.vibMode = modes[(modes.indexOf(hw.vibMode) + 1) % modes.length];
+        syncDockLabels();
+        if (hw.vibMode === "off") {
+          stopTactileLoop();
+          showStatus("已关闭震动，保留纯声学陪伴", 2200, false);
+        } else {
+          startTactileLoop();
+          showStatus(hw.vibMode === "breath" ? "已切换：随节奏呼吸微动" : "已切换：随心率轻心跳微动", 2200, true);
+        }
+        revealDock(3200);
+      });
+    }
+
+    if (!ov) return;
+
+    function isControlTarget(target) {
+      return !!(target && target.closest && (target.closest("#hwDock") || target.closest("#hwExitBtn")));
+    }
+
+    ov.addEventListener("pointerdown", function(e) {
+      if (isControlTarget(e.target)) return;
+      e.preventDefault();
+      if (typeof unlockAudio === "function") unlockAudio();
+      hw.pressing = true;
+      if (hw.holdTimer) clearTimeout(hw.holdTimer);
+      hw.holdTimer = setTimeout(startHoldListen, 360);
+    });
+
+    function onRelease(e) {
+      if (!hw.pressing) return;
+      hw.pressing = false;
+      if (hw.holdTimer) { clearTimeout(hw.holdTimer); hw.holdTimer = null; }
+
+      if (hw.holding) {
+        endHoldListen();
+        return;
+      }
+
+      var now = Date.now();
+      if (now - hw.lastScreenTapAt < 340) {
+        hw.lastScreenTapAt = 0;
+        if (isActive()) stopSession(true);
+        else startSession();
+      } else {
+        hw.lastScreenTapAt = now;
+        revealDock(3500);
+      }
+    }
+
+    ov.addEventListener("pointerup", onRelease);
+    ov.addEventListener("pointercancel", onRelease);
+    ov.addEventListener("contextmenu", function(e) { e.preventDefault(); });
+  }
+
   function mountEntryButton() {
     var header = document.querySelector(".home-top");
     var watchBtn = document.querySelector(".home-watch");
-    if (!header || document.getElementById("hwEntryBtn")) return;
+    if (!header || el("hwEntryBtn")) return;
     var wrap = document.createElement("div");
     wrap.style.cssText = "display:flex;align-items:center;gap:6px;flex-shrink:0;";
     var btn = document.createElement("button");
     btn.id = "hwEntryBtn";
     btn.type = "button";
     btn.className = "hw-entry-btn";
-    btn.textContent = "灯罩模式";
+    btn.textContent = "抱抱模式";
     btn.onclick = enterHardwareMode;
     if (watchBtn && watchBtn.parentNode === header) {
       header.insertBefore(wrap, watchBtn);
@@ -5539,29 +5841,20 @@ void main() {
   }
 
   document.addEventListener("visibilitychange", function() {
-    if (!document.hidden && hw.open) requestWakeLock();
+    if (!document.hidden && hw.open) {
+      requestWakeLock();
+      if (isActive()) startTactileLoop();
+    } else if (document.hidden) {
+      stopTactileLoop();
+    }
   });
 
-  var exitBtn = document.getElementById("hwExitBtn");
-  if (exitBtn) exitBtn.addEventListener("click", exitHardwareMode);
-
-  var ov = getOverlay();
-  if (ov) {
-    ov.addEventListener("click", function(e) {
-      if (e.target === exitBtn) return;
-      var now = Date.now();
-      if (now - hw.lastDoubleTapAt < 320) {
-        exitHardwareMode();
-      }
-      hw.lastDoubleTapAt = now;
-    });
-  }
-
+  bindOverlayEvents();
   window.HardwareMode = { enter: enterHardwareMode, exit: exitHardwareMode };
   mountEntryButton();
 })();
 </script>
-<!-- ==================== /硬件具身模式 ==================== -->
+<!-- ==================== /硬件具身模式 v2：抱抱模式 ==================== -->
 
 </body>
 </html>
