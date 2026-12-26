@@ -1,11 +1,11 @@
 /**
- * 10 篇 AI 与产品思考文章（2026.02 — 2026.11）
+ * 10 篇 AI 与产品思考文章（2023.11 — 2026.06）
  * 作者：王毅
  */
 window.ARTICLES_LIST = [
   {
-    id: '2026-11-intelligent-word',
-    date: '2026.11',
+    id: '2026-06-intelligent-word',
+    date: '2026.06',
     category: '产品思考',
     readTime: '15 min',
     title: '做 AI 产品这两年，我越来越不敢轻易说“智能”两个字',
@@ -76,8 +76,8 @@ window.ARTICLES_LIST = [
     `
   },
   {
-    id: '2026-10-should-we-ai',
-    date: '2026.10',
+    id: '2026-03-should-we-ai',
+    date: '2026.03',
     category: '产品思考',
     readTime: '15 min',
     title: '一个功能该不该 AI 化，我现在先问三个问题',
@@ -149,8 +149,8 @@ window.ARTICLES_LIST = [
     `
   },
   {
-    id: '2026-09-65-to-91',
-    date: '2026.09',
+    id: '2025-11-65-to-91',
+    date: '2025.11',
     category: '落地复盘',
     readTime: '15 min',
     title: '从 65% 到 91%：我们其实没做什么“黑科技”',
@@ -223,8 +223,8 @@ window.ARTICLES_LIST = [
     `
   },
   {
-    id: '2026-08-model-upgrade',
-    date: '2026.08',
+    id: '2025-08-model-upgrade',
+    date: '2025.08',
     category: 'AI 行业观察',
     readTime: '15 min',
     title: '模型越升级，产品经理越不能偷懒',
@@ -302,8 +302,8 @@ window.ARTICLES_LIST = [
     `
   },
   {
-    id: '2026-07-demo-vs-adoption',
-    date: '2026.07',
+    id: '2025-04-demo-vs-adoption',
+    date: '2025.04',
     category: '产品踩坑复盘',
     readTime: '15 min',
     title: '做 B 端 AI 产品，最怕“演示很惊艳，上线没人用”',
@@ -379,8 +379,8 @@ window.ARTICLES_LIST = [
     `
   },
   {
-    id: '2026-06-agent-can-work',
-    date: '2026.06',
+    id: '2025-01-agent-can-work',
+    date: '2025.01',
     category: 'Agent 与 RAG',
     readTime: '15 min',
     title: 'Agent 不是多两个对话框：我对“能干活”的一点理解',
@@ -455,14 +455,14 @@ window.ARTICLES_LIST = [
     `
   },
   {
-    id: '2026-05-junior-pm',
-    date: '2026.05',
+    id: '2024-09-junior-pm',
+    date: '2024.09',
     category: '职业与成长',
     readTime: '15 min',
     title: 'AI 这么热，还值得做初级产品经理吗？',
-    excerpt: '学弟学妹总问：不会训模型是不是就进不了这行？我 2023 年底才入行，算不上过来人，但踩过的坑可以掏心窝子讲几句。',
+    excerpt: '学弟学妹总问：不会训模型是不是就进不了这行？我 2024 年才入行，算不上过来人，但踩过的坑可以掏心窝子讲几句。',
     body: `
-      <p>后台偶尔有学弟学妹私信问我：现在 AI 这么火，产品岗是不是都要求会写代码、会训模型？像我这种刚毕业的，还进得去吗？每次我都得先笑一下，因为我自己 2023 年底才入行，严格说也算不上什么过来人。但这两年踩过的坑、走过的弯路倒是实打实的，可以掏心窝子讲几句。</p>
+      <p>后台偶尔有学弟学妹私信问我：现在 AI 这么火，产品岗是不是都要求会写代码、会训模型？像我这种刚毕业的，还进得去吗？每次我都得先笑一下，因为我自己 2024 年才入行，严格说也算不上什么过来人。但这两年踩过的坑、走过的弯路倒是实打实的，可以掏心窝子讲几句。</p>
 
       <h4>一、门槛变了，但不是要你变成算法工程师</h4>
       <p>先给个定心丸：绝大多数 AI 产品岗不会要求你手推公式，也不会让你去训练模型。但要求你有一样新东西：懂边界。知道模型大概能做什么、大约有多准、什么情况下会翻车、为什么会翻车。这些不靠看几篇公众号就能懂，得真做过、真被坑过。</p>
@@ -535,8 +535,8 @@ window.ARTICLES_LIST = [
     `
   },
   {
-    id: '2026-04-where-time-goes',
-    date: '2026.04',
+    id: '2024-05-where-time-goes',
+    date: '2024.05',
     category: '产品思考',
     readTime: '15 min',
     title: 'AI 省下来的时间，都去哪了？',
@@ -615,8 +615,8 @@ window.ARTICLES_LIST = [
     `
   },
   {
-    id: '2026-03-plain-solutions',
-    date: '2026.03',
+    id: '2024-02-plain-solutions',
+    date: '2024.02',
     category: '产品思考',
     readTime: '15 min',
     title: '做产品久了，我越来越偏爱“笨”方案',
@@ -697,8 +697,8 @@ window.ARTICLES_LIST = [
     `
   },
   {
-    id: '2026-02-follow-hype',
-    date: '2026.02',
+    id: '2023-11-follow-hype',
+    date: '2023.11',
     category: 'AI 行业观察',
     readTime: '15 min',
     title: '多模态、长上下文、推理模型轮番登场，我给自己定了几个跟风规矩',
